@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TN • Νεκτάριος Τομπούδης | Υπολογιστής Χρέωσης &amp; Τιμολογίου</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f4f4f5;
+      color: #18181b;
+    }
+
+    /* Modal Backdrop controlled cleanly via .open */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(24, 24, 27, 0.72);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(1rem);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Hide dedicated print-only container on screen */
+    #printOnlySheet {
+      display: none;
+    }
+
+    /* Compact A4 Print / PDF styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #18181b !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print,
+      header,
+      main,
+      .modal-backdrop {
+        display: none !important;
+      }
+      #printOnlySheet {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: #ffffff !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      #printOnlySheet .print-section-gap > * + * {
+        margin-top: 0.65rem !important;
+      }
+      #printOnlySheet table th,
+      #printOnlySheet table td {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+        font-size: 11.5px !important;
+      }
+      #printOnlySheet .print-total-row td {
+        padding-top: 0.5rem !important;
+        font-size: 15px !important;
+      }
+      #printOnlySheet .print-compact-text {
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================= HEADER (NO PRINT) ========================= -->
+  <header class="no-print bg-[#18181b] text-white border-b-4 border-[#ea580c] sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#f97316] to-[#ea580c] flex items-center justify-center font-extrabold text-lg tracking-tight shadow-md shrink-0">
+          TN
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">TN • Νεκτάριος Τομπούδης</h1>
+          <p class="text-xs text-zinc-400 leading-snug">Άγιος Χριστόφορος Παγγαίου, Καβάλα | Τηλ: 6939403195 | Email: electricalchief@gmail.com</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <button
+          id="btnOpenSettings"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] text-zinc-100 border border-zinc-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-[#f97316]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          ΒΑΣΙΚΑ
+        </button>
+
+        <button
+          id="btnHeaderPrint"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ea580c] hover:bg-[#f97316] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-md transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Εκτύπωση / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================= MAIN CONTENT (NO PRINT) ========================= -->
+  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Single Mode Switch Bar: A) Τιμή έργου με ΦΠΑ / B) Τιμή χωρίς ΦΠΑ -->
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-3 sm:p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-bold text-zinc-900">Τύπος Υπολογισμού &amp; Εκτύπωσης</h2>
+        <p class="text-xs text-zinc-500">Ο διακόπτης ελέγχει ενιαία τον υπολογισμό, την προεπισκόπηση και την εκτύπωση</p>
+      </div>
+      <div class="inline-flex rounded-xl bg-zinc-100 p-1 border border-zinc-200 self-start sm:self-auto w-full sm:w-auto">
+        <button
+          id="modeBtnA"
+          type="button"
+          class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#ea580c] text-white shadow"
+        >
+          Α) Τιμή έργου με ΦΠΑ
+        </button>
+        <button
+          id="modeBtnB"
+          type="button"
+          class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-zinc-700 hover:text-zinc-900"
+        >
+          Β) Τιμή χωρίς ΦΠΑ
+        </button>
+      </div>
+    </div>
+
+    <!-- Responsive 2-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Inputs -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Card 1: Client / Quote Info -->
+        <section class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-800 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#ea580c]"></span>
+              Στοιχεία Πελάτη / Έργου
+            </h3>
+            <span id="todayDateLabel" class="text-xs font-medium text-zinc-500"></span>
+          </div>
+          <div>
+            <label for="clientName" class="block text-xs font-semibold text-zinc-600 mb-1">Πελάτης / Τοποθεσία (προαιρετικό)</label>
+            <input
+              id="clientName"
+              type="text"
+              placeholder="π.χ. Κατοικία Παπαδόπουλου — Άγιος Χριστόφορος"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-[#ea580c] transition"
+            />
+          </div>
+        </section>
+
+        <!-- Card 2: Dynamic Materials List -->
+        <section class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-800 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#ea580c]"></span>
+                Υλικά (τιμές με ΦΠΑ)
+              </h3>
+              <p class="text-xs text-zinc-500 mt-0.5">Καταχωρίστε το κόστος αγοράς υλικών συμπεριλαμβανομένου ΦΠΑ.</p>
+            </div>
+            <button
+              id="btnAddMaterial"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#18181b] hover:bg-zinc-800 active:scale-[0.98] text-white text-xs font-semibold transition cursor-pointer"
+            >
+              + Προσθήκη Υλικού
+            </button>
+          </div>
+
+          <div id="materialsContainer" class="space-y-2.5"></div>
+
+          <div class="pt-3 border-t border-zinc-100 flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-zinc-600 font-medium">Σύνολο εισαγόμενων υλικών (με ΦΠΑ):</span>
+            <span id="materialsInputSum" class="font-bold text-zinc-900">0,00 €</span>
+          </div>
+
+          <!-- Toggle: Show per-material price in print/preview -->
+          <label class="flex items-center justify-between gap-4 p-3 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100/80 transition cursor-pointer">
+            <div>
+              <span class="block text-xs sm:text-sm font-semibold text-zinc-900">Εμφάνιση αξίας ανά υλικό στην εκτύπωση</span>
+              <span id="hintMarkup" class="block text-[11px] text-zinc-500"></span>
+            </div>
+            <div class="relative shrink-0">
+              <input id="toggleShowMatPrices" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 bg-zinc-200 rounded-full peer peer-checked:bg-[#ea580c] transition-colors"></div>
+              <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+            </div>
+          </label>
+        </section>
+
+        <!-- Card 3: Work & Options -->
+        <section class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-5 space-y-5">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-800 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#ea580c]"></span>
+            Εργασία &amp; Επιλογές
+          </h3>
+
+          <!-- Numeric inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inputHours" class="block text-xs font-semibold text-zinc-700 mb-1">Ώρες εργασίας</label>
+              <input
+                id="inputHours"
+                type="number"
+                step="0.5"
+                min="0"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-[#ea580c] transition"
+              />
+              <span id="hintHourly" class="block text-[11px] text-zinc-500 mt-1"></span>
+            </div>
+            <div>
+              <label for="inputTravelHours" class="block text-xs font-semibold text-zinc-700 mb-1">Ώρες μετάβασης</label>
+              <input
+                id="inputTravelHours"
+                type="number"
+                step="0.5"
+                min="0"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#f97316] focus:border-[#ea580c] transition"
+              />
+              <span id="hintTravel" class="block text-[11px] text-zinc-500 mt-1"></span>
+            </div>
+          </div>
+
+          <!-- Toggle switches -->
+          <div class="space-y-2.5">
+            <!-- Βοηθός -->
+            <label class="flex items-center justify-between gap-4 p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition cursor-pointer">
+              <div>
+                <span class="block text-sm font-semibold text-zinc-900">Βοηθός</span>
+                <span id="hintHelper" class="block text-xs text-zinc-500"></span>
+              </div>
+              <div class="relative shrink-0">
+                <input id="toggleHelper" type="checkbox" class="sr-only peer" />
+                <div class="w-11 h-6 bg-zinc-200 rounded-full peer peer-checked:bg-[#ea580c] transition-colors"></div>
+                <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+              </div>
+            </label>
+
+            <!-- Εκτός ωραρίου -->
+            <label class="flex items-center justify-between gap-4 p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition cursor-pointer">
+              <div>
+                <span id="labelAfterHours" class="block text-sm font-semibold text-zinc-900">Εκτός ωραρίου</span>
+                <span id="hintAfterHours" class="block text-xs text-zinc-500"></span>
+              </div>
+              <div class="relative shrink-0">
+                <input id="toggleAfterHours" type="checkbox" class="sr-only peer" />
+                <div class="w-11 h-6 bg-zinc-200 rounded-full peer peer-checked:bg-[#ea580c] transition-colors"></div>
+                <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+              </div>
+            </label>
+
+            <!-- Bonus εξυπηρέτησης -->
+            <label class="flex items-center justify-between gap-4 p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition cursor-pointer">
+              <div>
+                <span id="labelBonus" class="block text-sm font-semibold text-zinc-900">Bonus εξυπηρέτησης</span>
+                <span id="hintBonus" class="block text-xs text-zinc-500"></span>
+              </div>
+              <div class="relative shrink-0">
+                <input id="toggleBonus" type="checkbox" class="sr-only peer" />
+                <div class="w-11 h-6 bg-zinc-200 rounded-full peer peer-checked:bg-[#ea580c] transition-colors"></div>
+                <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+              </div>
+            </label>
+
+            <!-- Έκπτωση -->
+            <label class="flex items-center justify-between gap-4 p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition cursor-pointer">
+              <div>
+                <span id="labelDiscount" class="block text-sm font-semibold text-zinc-900">Έκπτωση</span>
+                <span id="hintDiscount" class="block text-xs text-zinc-500"></span>
+              </div>
+              <div class="relative shrink-0">
+                <input id="toggleDiscount" type="checkbox" class="sr-only peer" />
+                <div class="w-11 h-6 bg-zinc-200 rounded-full peer peer-checked:bg-[#ea580c] transition-colors"></div>
+                <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Payment Method Selector -->
+          <div class="pt-4 border-t border-zinc-200 space-y-2.5">
+            <span class="block text-sm font-bold text-zinc-900">Τρόπος πληρωμής</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="paymentMethod" value="cash" class="sr-only peer" />
+                <div class="p-3 rounded-xl border border-zinc-200 text-center text-sm font-semibold text-zinc-700 peer-checked:border-[#ea580c] peer-checked:bg-orange-50 peer-checked:text-[#ea580c] transition">
+                  Μετρητά
+                </div>
+              </label>
+              <label id="labelPaymentCard" class="cursor-pointer transition">
+                <input type="radio" name="paymentMethod" value="card" class="sr-only peer" />
+                <div class="p-3 rounded-xl border border-zinc-200 text-center text-sm font-semibold text-zinc-700 peer-checked:border-[#ea580c] peer-checked:bg-orange-50 peer-checked:text-[#ea580c] peer-disabled:opacity-50 peer-disabled:bg-zinc-100 peer-disabled:text-zinc-400 peer-disabled:cursor-not-allowed transition">
+                  Κάρτα
+                </div>
+              </label>
+              <label id="labelPaymentBank" class="cursor-pointer transition">
+                <input type="radio" name="paymentMethod" value="bank" class="sr-only peer" />
+                <div class="p-3 rounded-xl border border-zinc-200 text-center text-sm font-semibold text-zinc-700 peer-checked:border-[#ea580c] peer-checked:bg-orange-50 peer-checked:text-[#ea580c] peer-disabled:opacity-50 peer-disabled:bg-zinc-100 peer-disabled:text-zinc-400 peer-disabled:cursor-not-allowed transition">
+                  Μεταφορά σε λογαριασμό
+                </div>
+              </label>
+            </div>
+            <p id="paymentModeBNote" class="no-print hidden text-xs text-[#ea580c] font-medium">
+              Στη λειτουργία χωρίς ΦΠΑ διατίθεται μόνο πληρωμή με μετρητά.
+            </p>
+            <div id="paymentIbanBox" class="hidden p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-xs sm:text-sm text-zinc-800">
+              <span class="font-semibold text-zinc-600">IBAN:</span>
+              <span id="paymentIbanDisplay" class="font-mono font-bold text-zinc-900 ml-1 select-all"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Live Summary & Internal Analysis -->
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+
+        <!-- Live Client Summary Card -->
+        <section class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+          <div class="bg-[#18181b] text-white px-5 py-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold tracking-tight">Σύνοψη Προσφοράς</h3>
+              <p id="summaryModeLabel" class="text-xs text-[#f97316] font-semibold mt-0.5"></p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-[11px] font-bold text-zinc-300 border border-zinc-700">TN</span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <div id="liveSummaryLines" class="space-y-2.5 text-sm"></div>
+
+            <div class="pt-3 border-t border-zinc-100 space-y-1.5">
+              <p id="livePaymentNote" class="text-xs font-medium text-zinc-600"></p>
+              <p class="text-xs font-semibold text-zinc-400">Ευχαριστούμε για τη συνεργασία!</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+              <button
+                id="btnCardPrint"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#ea580c] hover:bg-[#f97316] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Εκτύπωση / PDF
+              </button>
+              <button
+                id="btnCopySummary"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#18181b] hover:bg-zinc-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+              >
+                <svg class="w-4 h-4 text-[#f97316]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Αντιγραφή σύνοψης
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Internal Non-Printable VAT & Profit Analysis Panel -->
+        <section class="no-print bg-zinc-900 text-zinc-100 rounded-2xl border border-zinc-800 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#f97316] flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Ανάλυση ΦΠΑ &amp; Κέρδους
+            </h3>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">Δεν εκτυπώνεται</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-zinc-800/80 border border-zinc-700/80">
+              <span class="block text-[11px] text-zinc-400">ΦΠΑ Υλικών</span>
+              <span id="infoMatVat" class="block text-base font-bold text-white mt-0.5">0,00 €</span>
+            </div>
+            <div class="p-3 rounded-xl bg-zinc-800/80 border border-zinc-700/80">
+              <span class="block text-[11px] text-zinc-400">ΦΠΑ Εργασίας κλπ.</span>
+              <span id="infoWorkVat" class="block text-base font-bold text-white mt-0.5">0,00 €</span>
+            </div>
+            <div class="p-3 rounded-xl bg-zinc-800/80 border border-zinc-700/80">
+              <span class="block text-[11px] text-zinc-400">Σύνολο ΦΠΑ</span>
+              <span id="infoTotalVat" class="block text-base font-bold text-[#f97316] mt-0.5">0,00 €</span>
+            </div>
+            <div class="p-3 rounded-xl bg-zinc-800/80 border border-zinc-700/80">
+              <span class="block text-[11px] text-zinc-400">Καθαρό Κέρδος Υλικών</span>
+              <span id="infoMatProfit" class="block text-base font-bold text-emerald-400 mt-0.5">0,00 €</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-zinc-800 flex flex-wrap justify-between gap-2 text-[11px] text-zinc-400">
+            <span id="infoWorkBeforeDiscount"></span>
+            <span id="infoSurcharges"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================= SETTINGS MODAL ("ΒΑΣΙΚΑ") ========================= -->
+  <div id="settingsModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl border border-zinc-200 w-full max-w-2xl overflow-hidden my-auto">
+      <div class="bg-[#18181b] text-white px-6 py-4 flex items-center justify-between border-b-2 border-[#ea580c]">
+        <div>
+          <h2 id="settingsModalTitle" class="text-base font-bold">ΒΑΣΙΚΑ — Ρυθμίσεις Τιμολογίου</h2>
+          <p class="text-xs text-zinc-400">Αποθηκεύονται αυτόματα στον browser σας</p>
+        </div>
+        <button id="btnCloseSettings" type="button" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer" aria-label="Κλείσιμο">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="settingsForm" class="p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label for="setHourlyRate" class="block text-xs font-semibold text-zinc-700">Ωρομίσθιο (€/ώρα)</label>
+            <input id="setHourlyRate" type="number" step="0.5" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1">
+            <label for="setExtraFirstHour" class="block text-xs font-semibold text-zinc-700">Έξτρα 1ης ώρας (€)</label>
+            <input id="setExtraFirstHour" type="number" step="0.5" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1">
+            <label for="setTravelRate" class="block text-xs font-semibold text-zinc-700">Μετάβαση (€/ώρα)</label>
+            <input id="setTravelRate" type="number" step="0.5" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1">
+            <label for="setHelperRate" class="block text-xs font-semibold text-zinc-700">Βοηθός (€/ώρα)</label>
+            <input id="setHelperRate" type="number" step="0.5" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1">
+            <label for="setMarkup" class="block text-xs font-semibold text-zinc-700">Εμπορικό / Κέρδος Υλικών (%)</label>
+            <input id="setMarkup" type="number" step="0.1" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1">
+            <label for="setAfterHoursRate" class="block text-xs font-semibold text-zinc-700">Εκτός Ωραρίου (%)</label>
+            <input id="setAfterHoursRate" type="number" step="0.1" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1">
+            <label for="setBonusRate" class="block text-xs font-semibold text-zinc-700">Bonus Εξυπηρέτησης (%)</label>
+            <input id="setBonusRate" type="number" step="0.1" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1">
+            <label for="setVatRate" class="block text-xs font-semibold text-zinc-700">ΦΠΑ (%)</label>
+            <input id="setVatRate" type="number" step="0.1" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1">
+            <label for="setDiscountRate" class="block text-xs font-semibold text-zinc-700">Έκπτωση (%)</label>
+            <input id="setDiscountRate" type="number" step="0.1" min="0" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+          <div class="space-y-1 sm:col-span-2">
+            <label for="setIban" class="block text-xs font-semibold text-zinc-700">IBAN Τραπεζικού Λογαριασμού</label>
+            <input id="setIban" type="text" placeholder="GR3601722460005246017763471" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#f97316]" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-zinc-200">
+          <button
+            id="btnResetSettings"
+            type="button"
+            class="px-4 py-2 rounded-xl border border-zinc-300 text-zinc-700 hover:bg-zinc-100 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Επαναφορά προεπιλογών
+          </button>
+          <div class="flex items-center gap-2">
+            <button
+              id="btnCancelSettings"
+              type="button"
+              class="px-4 py-2 rounded-xl border border-zinc-300 text-zinc-700 hover:bg-zinc-100 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              Ακύρωση
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-xl bg-[#ea580c] hover:bg-[#f97316] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+            >
+              Αποθήκευση
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================= PRINT PREVIEW MODAL ========================= -->
+  <div id="printModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl border border-zinc-200 w-full max-w-3xl overflow-hidden my-auto">
+      <div class="bg-[#18181b] text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="printModalTitle" class="text-sm sm:text-base font-bold">Προεπισκόπηση Εκτύπωσης / PDF</h2>
+          <p class="text-[11px] text-zinc-400">Καθαρό εκτυπώσιμο φύλλο χωρίς εσωτερικά στοιχεία</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Synced switch inside Print Preview modal -->
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200 cursor-pointer select-none hover:bg-zinc-700 transition">
+            <input id="toggleShowMatPricesModal" type="checkbox" class="sr-only peer" />
+            <div class="relative w-9 h-5 bg-zinc-600 rounded-full peer peer-checked:bg-[#ea580c] transition-colors shrink-0">
+              <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+            </div>
+            <span class="whitespace-nowrap">Αξία ανά υλικό</span>
+          </label>
+
+          <button
+            id="btnDoPrint"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#ea580c] hover:bg-[#f97316] text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Εκτύπωση / Αποθήκευση PDF
+          </button>
+
+          <button id="btnClosePrint" type="button" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer" aria-label="Κλείσιμο">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Sheet Container -->
+      <div class="p-4 sm:p-8 bg-zinc-100 max-h-[75vh] overflow-y-auto">
+        <div id="modalSheetContent" class="bg-white rounded-xl border border-zinc-200 shadow-sm p-6 sm:p-8 text-zinc-900"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= PRINT-ONLY SHEET (MEDIA PRINT) ========================= -->
+  <div id="printOnlySheet"></div>
+
+  <!-- ========================= TOAST NOTIFICATION ========================= -->
+  <div id="toast" class="no-print bg-[#18181b] text-white px-4 py-2.5 rounded-xl shadow-lg border border-zinc-700 text-sm font-medium flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-[#f97316]"></span>
+    <span id="toastText">Έγινε αντιγραφή</span>
+  </div>
+
+  <!-- ========================= APPLICATION SCRIPT ========================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        SETTINGS: 'tn_timologio_v15_settings',
+        STATE: 'tn_timologio_v15_state',
+      };
+
+      const DEFAULT_SETTINGS = {
+        hourlyRate: 20,
+        extraFirstHour: 20,
+        travelRate: 20,
+        helperRate: 5,
+        markup: 0.20,
+        afterHoursRate: 0.30,
+        bonusRate: 0.20,
+        vatRate: 0.24,
+        discountRate: 0.15,
+        iban: 'GR3601722460005246017763471',
+      };
+
+      const DEFAULT_STATE = {
+        mode: 'A',
+        clientName: '',
+        materials: [{ id: 1, name: 'α', value: 60 }],
+        hours: 2,
+        travelHours: 0,
+        helperOn: false,
+        afterHoursOn: false,
+        bonusOn: false,
+        discountOn: true,
+        showMaterialPrices: false,
+        paymentMethod: 'cash',
+      };
+
+      function cloneObj(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadFromStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return cloneObj(fallback);
+          const parsed = JSON.parse(raw);
+          return Object.assign(cloneObj(fallback), parsed);
+        } catch (err) {
+          return cloneObj(fallback);
+        }
+      }
+
+      let settings = loadFromStorage(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+      let state = loadFromStorage(STORAGE_KEYS.STATE, DEFAULT_STATE);
+      let toastTimer = null;
+
+      if (!Array.isArray(state.materials) || state.materials.length === 0) {
+        state.materials = [{ id: 1, name: 'α', value: 60 }];
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      function fmtEuro(num) {
+        const val = Number.isFinite(num) ? num : 0;
+        return val.toLocaleString('el-GR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }) + ' €';
+      }
+
+      function fmtPct(rate) {
+        return (Math.round(rate * 1000) / 10).toLocaleString('el-GR') + '%';
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const text = document.getElementById('toastText');
+        if (!toast || !text) return;
+        text.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      function getTodayFormatted() {
+        return new Date().toLocaleDateString('el-GR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+        });
+      }
+
+      function getPaymentNote() {
+        const iban = (settings.iban || DEFAULT_SETTINGS.iban).trim();
+        if (state.paymentMethod === 'card') {
+          return 'Τρόπος πληρωμής: Κάρτα';
+        }
+        if (state.paymentMethod === 'bank') {
+          return `Τρόπος πληρωμής: Μεταφορά σε λογαριασμό - ${iban}`;
+        }
+        return 'Τρόπος πληρωμής: Μετρητά';
+      }
+
+      // Core calculation engine strictly matching all specified formulas
+      function calculate() {
+        const hours = Math.max(0, Number(state.hours) || 0);
+        const travelHours = Math.max(0, Number(state.travelHours) || 0);
+
+        // 1. Materials
+        const materialsInputGross = state.materials.reduce((sum, item) => sum + Math.max(0, Number(item.value) || 0), 0);
+        const materialsNet = materialsInputGross / (1 + settings.vatRate);
+        const materialsNetWithMarkup = materialsNet * (1 + settings.markup);
+        const materialsGrossWithMarkup = materialsInputGross * (1 + settings.markup);
+        const materialsVatIncluded = materialsInputGross - materialsNet;
+        const materialsProfit = materialsNetWithMarkup - materialsNet;
+
+        // 2. Labor & Additive Surcharges
+        const baseHoursCost = hours * settings.hourlyRate;
+        const afterHoursAmount = state.afterHoursOn ? baseHoursCost * settings.afterHoursRate : 0;
+        const bonusAmount = state.bonusOn ? baseHoursCost * settings.bonusRate : 0;
+        const travelCost = travelHours * settings.travelRate;
+        const helperCost = state.helperOn ? settings.helperRate * hours : 0;
+        const workBeforeDiscount = baseHoursCost + afterHoursAmount + bonusAmount + settings.extraFirstHour + travelCost + helperCost;
+        const discountAmount = state.discountOn ? workBeforeDiscount * settings.discountRate : 0;
+        const workNet = workBeforeDiscount - discountAmount;
+
+        // 3. Totals
+        const isModeA = state.mode === 'A';
+        const vatAmount = isModeA ? (materialsNetWithMarkup + workNet) * settings.vatRate : 0;
+        const finalTotal = isModeA
+          ? materialsNetWithMarkup + workNet + vatAmount
+          : materialsGrossWithMarkup + workNet;
+
+        // 4. Internal VAT & Profit Analysis
+        const workVatInfo = isModeA ? workNet * settings.vatRate : 0;
+        const totalVatInfo = materialsVatIncluded + workVatInfo;
+
+        return {
+          isModeA,
+          hours,
+          travelHours,
+          materialsInputGross,
+          materialsNet,
+          materialsNetWithMarkup,
+          materialsGrossWithMarkup,
+          materialsVatIncluded,
+          materialsProfit,
+          baseHoursCost,
+          afterHoursAmount,
+          bonusAmount,
+          travelCost,
+          helperCost,
+          workBeforeDiscount,
+          discountAmount,
+          workNet,
+          vatAmount,
+          finalTotal,
+          workVatInfo,
+          totalVatInfo,
+        };
+      }
+
+      // Build clean printable invoice sheet HTML (ZERO parentheses anywhere)
+      function buildInvoiceSheetHtml(calc) {
+        const validItems = state.materials
+          .map((m) => ({
+            name: (m.name || '').trim(),
+            displayValue: Math.max(0, Number(m.value) || 0) * (1 + settings.markup),
+          }))
+          .filter((m) => m.name || m.displayValue > 0);
+
+        let materialsSectionHtml = '';
+        if (state.showMaterialPrices && validItems.length > 0) {
+          const rows = validItems
+            .map((m) => `
+              <li class="flex items-center justify-between gap-3 py-1 border-b border-zinc-200/70 last:border-b-0">
+                <span class="text-xs text-zinc-800">${escapeHtml(m.name || 'Υλικό')}</span>
+                <span class="text-xs font-semibold text-zinc-900 tabular-nums shrink-0">${fmtEuro(m.displayValue)}</span>
+              </li>
+            `)
+            .join('');
+          materialsSectionHtml = `
+            <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Περιγραφή Υλικών</div>
+              <ul>${rows}</ul>
+            </div>
+          `;
+        } else {
+          const namesText = validItems.map((m) => m.name).filter(Boolean).join(', ');
+          if (namesText) {
+            materialsSectionHtml = `
+              <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-0.5">Περιγραφή Υλικών</div>
+                <div class="text-xs text-zinc-800 leading-snug">${escapeHtml(namesText)}</div>
+              </div>
+            `;
+          }
+        }
+
+        const clientBlock = (state.clientName || '').trim()
+          ? `<div class="text-xs sm:text-sm text-zinc-700"><span class="font-semibold text-zinc-900">Πελάτης / Έργο:</span> ${escapeHtml(state.clientName.trim())}</div>`
+          : '';
+
+        const modeHeading = calc.isModeA ? 'Προσφορά / Χρέωση Έργου' : 'Κοστολόγηση Έργου';
+
+        let linesHtml = '';
+        if (calc.isModeA) {
+          linesHtml += `
+            <tr class="border-b border-zinc-200">
+              <td class="py-2.5 pr-4 text-sm font-medium text-zinc-800">Συνολική αξία υλικών</td>
+              <td class="py-2.5 text-sm font-semibold text-zinc-900 text-right tabular-nums">${fmtEuro(calc.materialsNetWithMarkup)}</td>
+            </tr>
+            <tr class="border-b border-zinc-200">
+              <td class="py-2.5 pr-4 text-sm font-medium text-zinc-800">Εργασία</td>
+              <td class="py-2.5 text-sm font-semibold text-zinc-900 text-right tabular-nums">${fmtEuro(calc.workBeforeDiscount)}</td>
+            </tr>
+          `;
+          if (state.discountOn) {
+            linesHtml += `
+              <tr class="border-b border-zinc-200">
+                <td class="py-2.5 pr-4 text-sm font-medium text-zinc-800">Έκπτωση</td>
+                <td class="py-2.5 text-sm font-semibold text-[#ea580c] text-right tabular-nums">-${fmtEuro(calc.discountAmount)}</td>
+              </tr>
+            `;
+          }
+          linesHtml += `
+            <tr class="border-b border-zinc-200">
+              <td class="py-2.5 pr-4 text-sm font-medium text-zinc-800">ΦΠΑ</td>
+              <td class="py-2.5 text-sm font-semibold text-zinc-900 text-right tabular-nums">${fmtEuro(calc.vatAmount)}</td>
+            </tr>
+          `;
+        } else {
+          linesHtml += `
+            <tr class="border-b border-zinc-200">
+              <td class="py-2.5 pr-4 text-sm font-medium text-zinc-800">Υλικά</td>
+              <td class="py-2.5 text-sm font-semibold text-zinc-900 text-right tabular-nums">${fmtEuro(calc.materialsGrossWithMarkup)}</td>
+            </tr>
+            <tr class="border-b border-zinc-200">
+              <td class="py-2.5 pr-4 text-sm font-medium text-zinc-800">Σύνολο εργασιών</td>
+              <td class="py-2.5 text-sm font-semibold text-zinc-900 text-right tabular-nums">${fmtEuro(calc.workBeforeDiscount)}</td>
+            </tr>
+          `;
+          if (state.discountOn) {
+            linesHtml += `
+              <tr class="border-b border-zinc-200">
+                <td class="py-2.5 pr-4 text-sm font-medium text-zinc-800">Έκπτωση</td>
+                <td class="py-2.5 text-sm font-semibold text-[#ea580c] text-right tabular-nums">-${fmtEuro(calc.discountAmount)}</td>
+              </tr>
+            `;
+          }
+        }
+
+        return `
+          <div class="print-section-gap space-y-4 sm:space-y-5 print-compact-text">
+            <!-- Header -->
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b-2 border-[#18181b]">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#18181b] text-[#f97316] flex items-center justify-center font-extrabold text-lg tracking-tight shrink-0">
+                  TN
+                </div>
+                <div>
+                  <h2 class="text-base sm:text-lg font-extrabold text-zinc-900 tracking-tight leading-tight">TN • Νεκτάριος Τομπούδης</h2>
+                  <p class="text-[11px] text-zinc-600 leading-snug">Άγιος Χριστόφορος Παγγαίου, Καβάλα</p>
+                  <p class="text-[11px] text-zinc-600 leading-snug">6939403195 | electricalchief@gmail.com</p>
+                </div>
+              </div>
+              <div class="text-left sm:text-right">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#ea580c]">${modeHeading}</div>
+                <div class="text-xs font-semibold text-zinc-700 mt-0.5">${getTodayFormatted()}</div>
+              </div>
+            </div>
+
+            ${clientBlock}
+
+            ${materialsSectionHtml}
+
+            <!-- Totals Table -->
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="border-b-2 border-zinc-900">
+                  <th class="py-1.5 text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">Περιγραφή</th>
+                  <th class="py-1.5 text-right text-[11px] font-bold uppercase tracking-wider text-zinc-500">Ποσό</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${linesHtml}
+              </tbody>
+              <tfoot>
+                <tr class="print-total-row">
+                  <td class="pt-3 text-sm sm:text-base font-extrabold text-zinc-900">Τελικό Σύνολο</td>
+                  <td class="pt-3 text-lg sm:text-xl font-extrabold text-[#ea580c] text-right tabular-nums">${fmtEuro(calc.finalTotal)}</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <!-- Payment Note & Footer -->
+            <div class="pt-3 mt-4 border-t border-zinc-200 space-y-2">
+              <div class="text-xs font-medium text-zinc-800">${escapeHtml(getPaymentNote())}</div>
+              <div class="text-center text-xs font-bold text-zinc-700 pt-1">Ευχαριστούμε για τη συνεργασία!</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Render dynamic materials rows
+      function renderMaterials() {
+        const container = document.getElementById('materialsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        state.materials.forEach((item, index) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-200';
+          row.innerHTML = `
+            <input
+              type="text"
+              data-role="mat-name"
+              data-id="${item.id}"
+              value="${escapeHtml(item.name)}"
+              placeholder="Περιγραφή υλικού ${index + 1}"
+              class="flex-1 px-3 py-2 rounded-lg bg-white border border-zinc-300 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+            />
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1 sm:w-32">
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  data-role="mat-value"
+                  data-id="${item.id}"
+                  value="${item.value}"
+                  class="w-full pl-3 pr-7 py-2 rounded-lg bg-white border border-zinc-300 text-sm font-semibold text-zinc-900 text-right focus:outline-none focus:ring-2 focus:ring-[#f97316]"
+                />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400 pointer-events-none">€</span>
+              </div>
+              <button
+                type="button"
+                data-role="mat-remove"
+                data-id="${item.id}"
+                title="Διαγραφή υλικού"
+                class="p-2 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer shrink-0 ${state.materials.length <= 1 ? 'opacity-40 cursor-not-allowed' : ''}"
+                ${state.materials.length <= 1 ? 'disabled' : ''}
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      // Sync all form controls with state and settings
+      function syncFormControls() {
+        document.getElementById('todayDateLabel').textContent = getTodayFormatted();
+        document.getElementById('clientName').value = state.clientName || '';
+        document.getElementById('inputHours').value = state.hours;
+        document.getElementById('inputTravelHours').value = state.travelHours;
+
+        document.getElementById('toggleHelper').checked = !!state.helperOn;
+        document.getElementById('toggleAfterHours').checked = !!state.afterHoursOn;
+        document.getElementById('toggleBonus').checked = !!state.bonusOn;
+        document.getElementById('toggleDiscount').checked = !!state.discountOn;
+        document.getElementById('toggleShowMatPrices').checked = !!state.showMaterialPrices;
+        document.getElementById('toggleShowMatPricesModal').checked = !!state.showMaterialPrices;
+
+        // Dynamic helper labels from settings
+        document.getElementById('hintMarkup').textContent = `Εμφανίζει τιμή αγοράς × (1 + ${fmtPct(settings.markup)}) ανά υλικό`;
+        document.getElementById('hintHourly').textContent = `Ωρομίσθιο: ${fmtEuro(settings.hourlyRate)}/ώρα • Έξτρα 1ης ώρας: ${fmtEuro(settings.extraFirstHour)}`;
+        document.getElementById('hintTravel').textContent = `Χρέωση μετάβασης: ${fmtEuro(settings.travelRate)}/ώρα`;
+        document.getElementById('hintHelper').textContent = `Χρέωση βοηθού: ${fmtEuro(settings.helperRate)}/ώρα`;
+        document.getElementById('labelAfterHours').textContent = `Εκτός ωραρίου (+${fmtPct(settings.afterHoursRate)})`;
+        document.getElementById('hintAfterHours').textContent = `Προσθετική προσαύξηση ${fmtPct(settings.afterHoursRate)} στο ώρες × ωρομίσθιο`;
+        document.getElementById('labelBonus').textContent = `Bonus εξυπηρέτησης (+${fmtPct(settings.bonusRate)})`;
+        document.getElementById('hintBonus').textContent = `Προσθετική προσαύξηση ${fmtPct(settings.bonusRate)} στο ώρες × ωρομίσθιο`;
+        document.getElementById('labelDiscount').textContent = `Έκπτωση (-${fmtPct(settings.discountRate)})`;
+        document.getElementById('hintDiscount').textContent = `Έκπτωση ${fmtPct(settings.discountRate)} επί του συνόλου εργασίας μετά τις προσαυξήσεις`;
+
+        // Payment radio buttons & IBAN box
+        const isModeB = state.mode === 'B';
+        if (isModeB && state.paymentMethod !== 'cash') {
+          state.paymentMethod = 'cash';
+          saveState();
+        }
+        const method = state.paymentMethod || 'cash';
+        document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+          const isRestricted = isModeB && radio.value !== 'cash';
+          radio.disabled = isRestricted;
+          radio.checked = radio.value === method;
+        });
+
+        const labelCard = document.getElementById('labelPaymentCard');
+        const labelBank = document.getElementById('labelPaymentBank');
+        if (labelCard) {
+          labelCard.classList.toggle('opacity-60', isModeB);
+          labelCard.classList.toggle('cursor-not-allowed', isModeB);
+          labelCard.classList.toggle('cursor-pointer', !isModeB);
+        }
+        if (labelBank) {
+          labelBank.classList.toggle('opacity-60', isModeB);
+          labelBank.classList.toggle('cursor-not-allowed', isModeB);
+          labelBank.classList.toggle('cursor-pointer', !isModeB);
+        }
+        const modeBNote = document.getElementById('paymentModeBNote');
+        if (modeBNote) {
+          modeBNote.classList.toggle('hidden', !isModeB);
+        }
+
+        document.getElementById('paymentIbanDisplay').textContent = (settings.iban || DEFAULT_SETTINGS.iban).trim();
+        document.getElementById('paymentIbanBox').classList.toggle('hidden', method !== 'bank');
+
+        // Mode A / B switch visual state
+        const btnA = document.getElementById('modeBtnA');
+        const btnB = document.getElementById('modeBtnB');
+        if (state.mode === 'A') {
+          btnA.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#ea580c] text-white shadow';
+          btnB.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-zinc-700 hover:text-zinc-900';
+        } else {
+          btnB.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#ea580c] text-white shadow';
+          btnA.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-zinc-700 hover:text-zinc-900';
+        }
+      }
+
+      function summaryRow(label, value, valueClass) {
+        return `
+          <div class="flex items-center justify-between py-1 border-b border-zinc-100">
+            <span class="text-zinc-600 font-medium">${label}</span>
+            <span class="font-bold tabular-nums ${valueClass || 'text-zinc-900'}">${value}</span>
+          </div>
+        `;
+      }
+
+      // Main render
+      function render() {
+        const calc = calculate();
+
+        document.getElementById('materialsInputSum').textContent = fmtEuro(calc.materialsInputGross);
+        document.getElementById('summaryModeLabel').textContent = calc.isModeA
+          ? 'Α) Τιμή έργου με ΦΠΑ'
+          : 'Β) Τιμή χωρίς ΦΠΑ';
+
+        let summaryHtml = '';
+        if (calc.isModeA) {
+          summaryHtml += summaryRow('Συνολική αξία υλικών', fmtEuro(calc.materialsNetWithMarkup));
+          summaryHtml += summaryRow('Εργασία', fmtEuro(calc.workBeforeDiscount));
+          if (state.discountOn) {
+            summaryHtml += summaryRow('Έκπτωση', '-' + fmtEuro(calc.discountAmount), 'text-[#ea580c]');
+          }
+          summaryHtml += summaryRow('ΦΠΑ', fmtEuro(calc.vatAmount));
+        } else {
+          summaryHtml += summaryRow('Υλικά', fmtEuro(calc.materialsGrossWithMarkup));
+          summaryHtml += summaryRow('Σύνολο εργασιών', fmtEuro(calc.workBeforeDiscount));
+          if (state.discountOn) {
+            summaryHtml += summaryRow('Έκπτωση', '-' + fmtEuro(calc.discountAmount), 'text-[#ea580c]');
+          }
+        }
+        summaryHtml += `
+          <div class="pt-3 mt-2 border-t-2 border-zinc-900 flex items-center justify-between">
+            <span class="text-base font-extrabold text-zinc-900">Τελικό Σύνολο</span>
+            <span class="text-2xl font-extrabold text-[#ea580c] tabular-nums">${fmtEuro(calc.finalTotal)}</span>
+          </div>
+        `;
+
+        document.getElementById('liveSummaryLines').innerHTML = summaryHtml;
+        document.getElementById('livePaymentNote').textContent = getPaymentNote();
+
+        // Internal non-printable analysis panel
+        document.getElementById('infoMatVat').textContent = fmtEuro(calc.materialsVatIncluded);
+        document.getElementById('infoWorkVat').textContent = fmtEuro(calc.workVatInfo);
+        document.getElementById('infoTotalVat').textContent = fmtEuro(calc.totalVatInfo);
+        document.getElementById('infoMatProfit').textContent = fmtEuro(calc.materialsProfit);
+        document.getElementById('infoWorkBeforeDiscount').textContent = `Εργασία προ έκπτωσης: ${fmtEuro(calc.workBeforeDiscount)}`;
+        document.getElementById('infoSurcharges').textContent = `Προσαυξήσεις: ${fmtEuro(calc.afterHoursAmount + calc.bonusAmount)}`;
+
+        // Update both print preview modal & print-only sheet
+        const sheetHtml = buildInvoiceSheetHtml(calc);
+        document.getElementById('modalSheetContent').innerHTML = sheetHtml;
+        document.getElementById('printOnlySheet').innerHTML = sheetHtml;
+      }
+
+      // Copy clean summary for Viber / SMS / Email (NO parentheses)
+      function copySummary() {
+        const calc = calculate();
+        const lines = [
+          'TN • Νεκτάριος Τομπούδης',
+          'Άγιος Χριστόφορος Παγγαίου, Καβάλα',
+          '6939403195 | electricalchief@gmail.com',
+        ];
+        if ((state.clientName || '').trim()) {
+          lines.push(`Πελάτης / Έργο: ${state.clientName.trim()}`);
+        }
+        lines.push(`Ημερομηνία: ${getTodayFormatted()}`);
+        lines.push('');
+
+        const validItems = state.materials
+          .map((m) => ({
+            name: (m.name || '').trim(),
+            displayValue: Math.max(0, Number(m.value) || 0) * (1 + settings.markup),
+          }))
+          .filter((m) => m.name || m.displayValue > 0);
+
+        if (state.showMaterialPrices && validItems.length > 0) {
+          lines.push('Περιγραφή Υλικών:');
+          validItems.forEach((m) => {
+            lines.push(`- ${m.name || 'Υλικό'}: ${fmtEuro(m.displayValue)}`);
+          });
+        } else {
+          const namesText = validItems.map((m) => m.name).filter(Boolean).join(', ');
+          if (namesText) {
+            lines.push(`Περιγραφή Υλικών: ${namesText}`);
+          }
+        }
+
+        if (calc.isModeA) {
+          lines.push(`Συνολική αξία υλικών: ${fmtEuro(calc.materialsNetWithMarkup)}`);
+          lines.push(`Εργασία: ${fmtEuro(calc.workBeforeDiscount)}`);
+          if (state.discountOn) {
+            lines.push(`Έκπτωση: -${fmtEuro(calc.discountAmount)}`);
+          }
+          lines.push(`ΦΠΑ: ${fmtEuro(calc.vatAmount)}`);
+        } else {
+          lines.push(`Υλικά: ${fmtEuro(calc.materialsGrossWithMarkup)}`);
+          lines.push(`Σύνολο εργασιών: ${fmtEuro(calc.workBeforeDiscount)}`);
+          if (state.discountOn) {
+            lines.push(`Έκπτωση: -${fmtEuro(calc.discountAmount)}`);
+          }
+        }
+        lines.push(`Τελικό Σύνολο: ${fmtEuro(calc.finalTotal)}`);
+        lines.push('');
+        lines.push(getPaymentNote());
+        lines.push('Ευχαριστούμε για τη συνεργασία!');
+
+        const text = lines.join('\n');
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Η σύνοψη αντιγράφηκε!');
+        } catch (err) {
+          showToast('Δεν ήταν δυνατή η αντιγραφή');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // Modals
+      function openSettingsModal() {
+        document.getElementById('setHourlyRate').value = settings.hourlyRate;
+        document.getElementById('setExtraFirstHour').value = settings.extraFirstHour;
+        document.getElementById('setTravelRate').value = settings.travelRate;
+        document.getElementById('setHelperRate').value = settings.helperRate;
+        document.getElementById('setMarkup').value = Math.round(settings.markup * 1000) / 10;
+        document.getElementById('setAfterHoursRate').value = Math.round(settings.afterHoursRate * 1000) / 10;
+        document.getElementById('setBonusRate').value = Math.round(settings.bonusRate * 1000) / 10;
+        document.getElementById('setVatRate').value = Math.round(settings.vatRate * 1000) / 10;
+        document.getElementById('setDiscountRate').value = Math.round(settings.discountRate * 1000) / 10;
+        document.getElementById('setIban').value = settings.iban || DEFAULT_SETTINGS.iban;
+        document.getElementById('settingsModal').classList.add('open');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settingsModal').classList.remove('open');
+      }
+
+      function openPrintModal() {
+        syncFormControls();
+        render();
+        document.getElementById('printModal').classList.add('open');
+      }
+
+      function closePrintModal() {
+        document.getElementById('printModal').classList.remove('open');
+      }
+
+      // Bind all event listeners cleanly
+      function bindEvents() {
+        // Mode A / B switch
+        document.getElementById('modeBtnA').addEventListener('click', () => {
+          state.mode = 'A';
+          saveState();
+          syncFormControls();
+          render();
+        });
+        document.getElementById('modeBtnB').addEventListener('click', () => {
+          state.mode = 'B';
+          if (state.paymentMethod !== 'cash') {
+            state.paymentMethod = 'cash';
+          }
+          saveState();
+          syncFormControls();
+          render();
+        });
+
+        // Client & Labor inputs
+        document.getElementById('clientName').addEventListener('input', (e) => {
+          state.clientName = e.target.value;
+          saveState();
+          render();
+        });
+        document.getElementById('inputHours').addEventListener('input', (e) => {
+          state.hours = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          render();
+        });
+        document.getElementById('inputTravelHours').addEventListener('input', (e) => {
+          state.travelHours = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          render();
+        });
+
+        // Toggles
+        document.getElementById('toggleHelper').addEventListener('change', (e) => {
+          state.helperOn = e.target.checked;
+          saveState();
+          render();
+        });
+        document.getElementById('toggleAfterHours').addEventListener('change', (e) => {
+          state.afterHoursOn = e.target.checked;
+          saveState();
+          render();
+        });
+        document.getElementById('toggleBonus').addEventListener('change', (e) => {
+          state.bonusOn = e.target.checked;
+          saveState();
+          render();
+        });
+        document.getElementById('toggleDiscount').addEventListener('change', (e) => {
+          state.discountOn = e.target.checked;
+          saveState();
+          render();
+        });
+
+        // Synced Show Material Prices toggles
+        const handleShowMatPrices = (e) => {
+          state.showMaterialPrices = e.target.checked;
+          saveState();
+          syncFormControls();
+          render();
+        };
+        document.getElementById('toggleShowMatPrices').addEventListener('change', handleShowMatPrices);
+        document.getElementById('toggleShowMatPricesModal').addEventListener('change', handleShowMatPrices);
+
+        // Payment Method radios
+        document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+          radio.addEventListener('change', (e) => {
+            if (e.target.disabled) return;
+            if (e.target.checked) {
+              state.paymentMethod = state.mode === 'B' ? 'cash' : e.target.value;
+              saveState();
+              syncFormControls();
+              render();
+            }
+          });
+        });
+
+        // Add Material button
+        document.getElementById('btnAddMaterial').addEventListener('click', () => {
+          const nextId = Date.now() + Math.floor(Math.random() * 10000);
+          state.materials.push({ id: nextId, name: '', value: 0 });
+          saveState();
+          renderMaterials();
+          render();
+        });
+
+        // Materials delegation (edit & delete)
+        const materialsContainer = document.getElementById('materialsContainer');
+        materialsContainer.addEventListener('input', (e) => {
+          const target = e.target;
+          const id = Number(target.dataset.id);
+          const item = state.materials.find((m) => m.id === id);
+          if (!item) return;
+          if (target.dataset.role === 'mat-name') {
+            item.name = target.value;
+          } else if (target.dataset.role === 'mat-value') {
+            item.value = Math.max(0, Number(target.value) || 0);
+          }
+          saveState();
+          render();
+        });
+        materialsContainer.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-role="mat-remove"]');
+          if (!btn || state.materials.length <= 1) return;
+          const id = Number(btn.dataset.id);
+          state.materials = state.materials.filter((m) => m.id !== id);
+          saveState();
+          renderMaterials();
+          render();
+        });
+
+        // Copy summary
+        document.getElementById('btnCopySummary').addEventListener('click', copySummary);
+
+        // Settings modal
+        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+        document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+        document.getElementById('btnCancelSettings').addEventListener('click', closeSettingsModal);
+        document.getElementById('settingsModal').addEventListener('click', (e) => {
+          if (e.target.id === 'settingsModal') closeSettingsModal();
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          settings.hourlyRate = Math.max(0, Number(document.getElementById('setHourlyRate').value) || 0);
+          settings.extraFirstHour = Math.max(0, Number(document.getElementById('setExtraFirstHour').value) || 0);
+          settings.travelRate = Math.max(0, Number(document.getElementById('setTravelRate').value) || 0);
+          settings.helperRate = Math.max(0, Number(document.getElementById('setHelperRate').value) || 0);
+          settings.markup = Math.max(0, Number(document.getElementById('setMarkup').value) || 0) / 100;
+          settings.afterHoursRate = Math.max(0, Number(document.getElementById('setAfterHoursRate').value) || 0) / 100;
+          settings.bonusRate = Math.max(0, Number(document.getElementById('setBonusRate').value) || 0) / 100;
+          settings.vatRate = Math.max(0, Number(document.getElementById('setVatRate').value) || 0) / 100;
+          settings.discountRate = Math.max(0, Number(document.getElementById('setDiscountRate').value) || 0) / 100;
+          settings.iban = (document.getElementById('setIban').value || '').trim() || DEFAULT_SETTINGS.iban;
+          saveSettings();
+          syncFormControls();
+          render();
+          closeSettingsModal();
+          showToast('Οι ρυθμίσεις αποθηκεύτηκαν');
+        });
+
+        document.getElementById('btnResetSettings').addEventListener('click', () => {
+          settings = cloneObj(DEFAULT_SETTINGS);
+          saveSettings();
+          openSettingsModal();
+          syncFormControls();
+          render();
+          showToast('Επαναφορά στις προεπιλογές');
+        });
+
+        // Print modal
+        document.getElementById('btnHeaderPrint').addEventListener('click', openPrintModal);
+        document.getElementById('btnCardPrint').addEventListener('click', openPrintModal);
+        document.getElementById('btnClosePrint').addEventListener('click', closePrintModal);
+        document.getElementById('printModal').addEventListener('click', (e) => {
+          if (e.target.id === 'printModal') closePrintModal();
+        });
+        document.getElementById('btnDoPrint').addEventListener('click', () => {
+          render();
+          window.print();
+        });
+
+        // Escape key closes modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeSettingsModal();
+            closePrintModal();
+          }
+        });
+      }
+
+      // Initialize app
+      renderMaterials();
+      syncFormControls();
+      bindEvents();
+      render();
+    })();
+  </script>
+</body>
+</html>
