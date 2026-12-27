@@ -3345,7 +3345,7 @@
 
         const blob = buildPdfFromJpegs(pages);
         const dateSlug = getTodayFormatted().replace(/\//g, '-');
-        const filename = `Prosfora_TN_${dateSlug}.pdf`;
+        const filename = `Kostologisi_Ergasiwn_TN_${dateSlug}.pdf`;
         return { blob, filename };
       }
 
@@ -3361,7 +3361,7 @@
       }
 
       function buildMailtoHref() {
-        const subject = `Προσφορά - TN Νεκτάριος Τομπούδης - ${getTodayFormatted()}`;
+        const subject = `Κοστολόγηση Εργασιών - TN Νεκτάριος Τομπούδης - ${getTodayFormatted()}`;
         const body = buildSummaryText();
         return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       }
@@ -3387,7 +3387,7 @@
           try {
             await navigator.share({
               files: [file],
-              title: 'Προσφορά • TN Νεκτάριος Τομπούδης',
+              title: 'Κοστολόγηση Εργασιών • TN Νεκτάριος Τομπούδης',
             });
             return;
           } catch (err) {
